@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MPL-2.0
+# A hardware build to try: the package, unsigned, as an artifact of the run.
+name: Test build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Tools
+        run: |
+          sudo apt-get install -y -qq libfribidi0
+          python3 -m pip install --quiet --break-system-packages pillow
+          base/tools/setup_toolchain.sh
+      - name: Build
+        run: python3 base/tools/build.py app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: christmas-carols
+          path: |
+            app/build/*.fwsc
+            app/build/firmware.json

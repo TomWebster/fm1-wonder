@@ -1,0 +1,6 @@
+build/
+app/build/
+__pycache__/
+.toolchain/
+base_*
+.DS_Store

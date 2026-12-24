@@ -1,0 +1,72 @@
+# the controls, in the host simulator
+master 4096
+wait 500
+expect play 0
+expect note -1
+tap PLAY
+wait 700
+expect play 1
+expect note 65
+turn K1 20
+wait 200
+expect wonder0 40
+expect wonder3 40
+expect dirty 1
+# one part only
+tap ENV
+turn K1 10
+wait 100
+expect wonder0 60
+expect wonder1 40
+expect parts 1
+turn K4 4
+wait 100
+expect colour0 2
+expect colour1 0
+tap SEL
+expect parts 0
+# home glides back to the plain carol
+tap HOME
+wait 1200
+expect wonder0 >5
+wait 2000
+expect wonder0 0
+expect wonder1 0
+expect colour0 0
+turn K2 100
+wait 100
+expect time 127
+turn K2 -100
+turn SELECT 2
+wait 100
+expect carol 1
+turn SELECT -4
+wait 100
+expect carol 6
+# a held key is an effect
+key 0 down
+wait 200
+expect fx 1
+key 0 up
+wait 100
+expect fx 0
+turn PRESET 10
+wait 3000
+expect wonder0 127
+tap SAVE
+wait 100
+expect dirty 0
+midi b0 01 00
+wait 200
+expect wonder0 0
+midi c0 03 00
+wait 100
+expect carol 3
+tap PLAY
+wait 300
+expect note -1
+reboot
+wait 600
+expect wonder0 127
+expect carol 6
+expect play 0
