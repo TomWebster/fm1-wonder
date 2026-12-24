@@ -39,9 +39,9 @@ CAROLS = [
  dict(id="kings", name="WE THREE KINGS", bpm=126, bar=3, transpose=0, pat="waltz", prog=(5, 0, 0, 4),
   mel="B4:2 A4:1 G4:2 E4:1 F#4:1 G4:1 F#4:1 E4:3 "*2
       + "G4:2 G4:1 A4:2 A4:1 B4:2 B4:1 D5:1 C5:1 B4:1 A4:1 B4:1 A4:1 G4:2 F#4:1 E4:3 F#4:3.5 A4:2.5 "
-        "G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:3 G4:2 G4:1 A4:2 B4:1 C5:2 B4:1 A4:2 B4:1 "
+        "G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:3 G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:3 G4:2 G4:1 A4:2 B4:1 C5:2 B4:1 A4:2 B4:1 "
         "G4:2 G4:1 G4:2 D4:1 G4:2 E4:1 G4:3",
-  ch="Em:6 B7:3 Em:3 Em:6 B7:3 Em:3 Em:3 D:3 G:6 Am:3 Em:2 B7:1 Em:3 D7:6 G:6 C:3 G:3 Em:3 D:3 C:3 D:3 G:6 C:3 G:3"),
+  ch="Em:6 B7:3 Em:3 Em:6 B7:3 Em:3 Em:3 D:3 G:6 Am:3 Em:2 B7:1 Em:3 D7:6 G:6 C:3 G:3 G:6 C:3 G:3 Em:3 D:3 C:3 D:3 G:6 C:3 G:3"),
  dict(id="emmanuel", name="O COME EMMANUEL", bpm=92, bar=4, transpose=0, pat="block", prog=(3, 1, 1, 4), pickup=1,
   mel="E4:1 G4:1 B4:1 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:3 A4:1 B4:1 G4:1 E4:1 G4:1 A4:1 F#4:1 E4:1 D4:1 E4:3 "
       "A4:1 A4:1 E4:1 E4:1 F#4:1 G4:2 F#4:1 E4:1 D4:3 G4:1 A4:1 B4:1 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:3 "
@@ -54,6 +54,25 @@ CAROLS = [
       "A4:1.5 Bb4:.5 C5:1 A4:1 G4:2 F4:2 G4:1 A4:1 G4:1.5 F4:.5 F4:3 r:1",
   ch="F:4 Dm:4 Gm:4 C:4 F:4 Dm:4 Gm:2 C7:2 F:4 Bb:4 Bb:2 Dm:2 F/A:2 Bb:2 C:4 F:4 Dm:4 Gm:2 C7:2 F:4"),
 ]
+
+# the words, a syllable a note: "-" joins it to the next, "_" is another note on the same syllable, "/" ends a line
+WORDS = dict(
+ silent="Si- _ lent night / Ho- _ ly night / All is calm / All is bright / Round yon Vir- _ gin / Mo- ther and Child / Ho- ly In- fant so / ten- der and mild / "
+        "Sleep in hea- ven- ly / peace _ / Sleep _ in hea- ven- ly peace",
+ hark="Hark! the her- ald an- gels sing _ / Glo- ry to the new- born King / Peace on earth and mer- cy mild _ / God and sin- ners re- con- ciled / "
+      "Joy- ful all ye na- tions rise _ / Join the tri- umph of the skies _ / With the_an- gel- ic host pro- claim / Christ is _ born in Beth- le- hem / "
+      "Hark! the her- ald an- gels sing / Glo- ry _ to the new- born King",
+ wenceslas="Good King Wen- ces- las looked out / On the feast of Ste- phen / When the snow lay round a- bout / Deep and crisp and e- ven / "
+           "Bright- ly shone the moon that night / Though the frost was cru- el / When a poor man came in sight / Gath'- ring win- ter fu- _ el",
+ godrest="God rest ye mer- ry, gen- tle- men / Let no- thing you dis- may / Re- mem- ber Christ our Sa- _ viour / Was born on Christ- mas Day / "
+         "To save us all from Sa- tan's power / When we were gone a- stray / O _ ti- dings of com- _ fort and joy / Com- fort and joy / "
+         "O _ ti- _ dings of com- _ fort and joy",
+ kings="We three kings of O- ri- ent are / Bear- ing gifts we tra- verse a- far / Field and foun- tain, moor and moun- _ tain / Fol- low- ing yon- der star / "
+       "O _ / Star of won- der, star of night / Star with roy- al beau- ty bright / West- ward lead- ing, still pro- ceed- ing / Guide us to thy per- fect light",
+ emmanuel="O come, O come, Em- man- _ _ u- el / And ran- som cap- tive Is- _ _ ra- el / That mourns in lone- ly ex- _ ile here / Un- til the Son of God _ _ ap- pear / "
+          "Re- joice! Re- joice! / Em- man- _ _ u- el / Shall come to thee, O Is- _ _ ra- el",
+ midwinter="In the bleak mid- win- ter / Fros- ty wind made moan / Earth stood hard as i- ron / Wa- ter like a stone / Snow had fall- en, snow on snow / "
+           "Snow _ on _ snow / In the bleak mid- win- ter / Long _ a- _ go")
 TPB = 24
 
 
@@ -155,10 +174,17 @@ def main(out):
                 s = round(a * TPB)
                 e = max(s + 1, min(round((a + l) * TPB), round(end * TPB)))
                 ev += [(s, 1, n, v), (e, 0, n, 0)]
+            if ch == 0:                                # each syllable on its note, as karaoke files do: "/" starts a line
+                w, line = [], "/"
+                for x in WORDS[c["id"]].split():
+                    if x == "/": line = "/"; continue
+                    w.append("" if x == "_" else line + (x[:-1] if x.endswith("-") else x + " ").replace("_", " ")); line = ""
+                assert len(w) == len(p), (c["id"], "syllables", len(w), "notes", len(p))
+                ev += [(round(a * TPB), .5, x, 0) for (a, *_), x in zip(p, w) if x]
             tr = mido.MidiTrack([mido.MetaMessage("track_name", name=nm), mido.Message("program_change", channel=ch, program=GM[c["prog"][ch]])])
             now = 0
-            for tt, on, n, v in sorted(ev):
-                tr.append(mido.Message("note_on" if on else "note_off", channel=ch, note=n, velocity=v, time=tt - now))
+            for tt, on, n, v in sorted(ev, key=lambda e: e[:2]):
+                tr.append(mido.MetaMessage("lyrics", text=n, time=tt - now) if on == .5 else mido.Message("note_on" if on else "note_off", channel=ch, note=n, velocity=v, time=tt - now))
                 now = tt
             mf.tracks.append(tr)
         mf.save(out / f"{i + 1}-{c['id']}.mid")

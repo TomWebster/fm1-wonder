@@ -26,9 +26,12 @@ extern volatile uint8_t eng_hit;             /* counts the tune's notes */
 extern volatile uint8_t eng_ends;            /* counts the times a carol has reached its end */
 extern volatile uint8_t eng_pos;             /* 0..255 through the carol */
 
+extern volatile int16_t eng_word;            /* the tune's note that sounded last, counted from the top; -1 before the first */
+
 void eng_init(void);
 void eng_render(float *lr, uint32_t n);
 void eng_panic(void);
 void eng_live(int note, int vel);            /* a MIDI note played along (vel 0: off); in the render */
 const char *eng_carol_name(int i);
 int eng_carol_count(void);
+const char *eng_line(int c, int note, int next, int *sung);   /* the words at a note (next 1: the line after), 0 none */

@@ -20,7 +20,7 @@ jobs:
           python3 -m pip install --quiet --break-system-packages pillow
           base/tools/setup_toolchain.sh --only jieli,ac79-sdk
       - name: Build
-        run: python3 base/tools/build.py app --release 1.0 && sha256sum app/build/*.fwsc
+        run: python3 base/tools/build.py app --release 1.1 && sha256sum app/build/*.fwsc
       - uses: actions/upload-artifact@v4
         with:
           name: wonder

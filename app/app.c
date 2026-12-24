@@ -3,6 +3,7 @@
 /* WONDER: the panel, the screen, the saved settings. The sound is engine.c, the picture window.h. Part of the unity
  * build (gfx.c and announce.c are in scope); its shape is fm1-base's template/app.c (Copyright (C) 2026 Charles Vestal).
  *
+ *   the words of the carol take the knobs' place on the screen when nothing is touched for 3 s (FX: on, off)
  *   SELECT    the carol                      PRESETS   a ready-made look, glided to
  *   K1..K4    WONDER TIME SPACE COLOUR       ALGORITHM level
  *   ENV LFO EDIT GLO   the parts the knobs turn: MELODY HARMONY BASS BELLS (none lit: all of them)     SEL  none
@@ -43,7 +44,7 @@ static const uint8_t PART_BTN[NPART] = {B_ENV, B_LFO, B_EDIT, B_GLO}, WHITE[16] 
 
 static struct {
     char msg[2][24];
-    uint32_t msg_until, keys, btn, glide_at;
+    uint32_t msg_until, keys, btn, glide_at, touched;
     float from[2 * NPART + 1], to[2 * NPART + 1];        /* a glide: wonder, space, time */
     uint8_t gliding, redraw, dirty, look, ends;
     int8_t acc, sel_acc, pre_acc;
@@ -184,7 +185,7 @@ static void draw_head(void)
         cv_text(6, 2, &FONT_B, n, GOLD);
         if (!eng_ctl.play) cv_text(234 - text_w(&FONT_XS, "PLAY"), 3, &FONT_XS, "PLAY", C_WHITE);
         else cv_rect(194, 9, 1 + (int32_t)eng_pos * 40 / 255, 2, DIMGOLD);
-        if (set.all && !eng_ctl.play) cv_text(200 - text_w(&FONT_XS, "ALL"), 3, &FONT_XS, "ALL", C_GRAY);
+        if ((set.all & 1u) && !eng_ctl.play) cv_text(200 - text_w(&FONT_XS, "ALL"), 3, &FONT_XS, "ALL", C_GRAY);
     }
     cv_blit(0, 0);
 }
@@ -206,6 +207,51 @@ static void draw_foot(void)
         cv_rect(x, 50, (int32_t)eng_meter[i] * 52 / 255, 2, lit ? GOLD : C_DIM);
     }
     cv_blit(0, 188);
+}
+
+/* the words, big: what is sung in gold; a long line on two rows, a short one with the next beneath it */
+static int32_t words_part(int32_t x, int32_t y, const char *s, int n, int from, int sung)
+{
+    char t[48];
+    int cutat = clamp(sung - from, 0, n), i;
+    for (i = 0; i < cutat && i < 47; i++) t[i] = s[i];
+    t[i] = 0;
+    x = cv_text(x, y, &FONT_M, t, GOLD);
+    for (i = 0; cutat + i < n && i < 47; i++) t[i] = s[cutat + i];
+    t[i] = 0;
+    return cv_text(x, y, &FONT_M, t, C_WHITE);
+}
+static int32_t words_w(const char *s, int n)
+{
+    char t[48];
+    int i;
+    for (i = 0; i < n && i < 47; i++) t[i] = s[i];
+    t[i] = 0;
+    return text_w(&FONT_M, t);
+}
+static int draw_words(void)
+{
+    int sung, none, n = 0, i, best = -1;
+    const char *s = eng_line(set.carol, eng_word, 0, &sung), *nx = eng_line(set.carol, eng_word, 1, &none);
+    if (!s) return 0;
+    while (s[n]) n++;
+    cv_begin(240, 52, C_BLACK);
+    if (words_w(s, n) <= 234) {
+        words_part(120 - words_w(s, n) / 2, 3, s, n, 0, sung);
+        if (nx) cv_text(120 - text_w(&FONT_XS, nx) / 2, 33, &FONT_XS, nx, C_GRAY);
+    } else {
+        int32_t bw = 1000;
+        for (i = 1; i < n; i++)                  /* broken at the space that leaves the two rows most alike */
+            if (s[i] == ' ') {
+                int32_t a = words_w(s, i), b = words_w(s + i + 1, n - i - 1), m = a > b ? a : b;
+                if (m < bw) { bw = m; best = i; }
+            }
+        if (best < 0) best = n;
+        words_part(120 - words_w(s, best) / 2, 0, s, best, 0, sung);
+        if (best < n) words_part(120 - words_w(s + best + 1, n - best - 1) / 2, 26, s + best + 1, n - best - 1, best + 1, sung);
+    }
+    cv_blit(0, 188);
+    return 1;
 }
 
 /* ------------------------------------------------------------------------------------------------- input --- */
@@ -292,9 +338,9 @@ static void input(void)
         glide(w, s, (int)((r >> 20 & 63u)));
         app_say("SURPRISE", "");
     }
-    if (hit >> B_SEQ & 1u) { set.all ^= 1u; app_say(set.all ? "ALL CAROLS" : "ONE CAROL", set.all ? "IN TURN" : ""); }
+    if (hit >> B_SEQ & 1u) { set.all ^= 1u; app_say(set.all & 1u ? "ALL CAROLS" : "ONE CAROL", set.all & 1u ? "IN TURN" : ""); }
     if (hit >> B_ARP & 1u) { set.arp ^= 1u; app_say("HARMONY", set.arp ? "BROKEN" : "AS WRITTEN"); }
-    if (hit >> B_FX & 1u) app_say("HOLD", "A WHITE KEY");
+    if (hit >> B_FX & 1u) { set.all ^= 2u; app_say("WORDS", set.all & 2u ? "OFF" : "ON"); }     /* (bit 1 of all: hidden) */
     if ((hit >> B_OCTDN & 1u) || (hit >> B_OCTUP & 1u)) {
         set.key = (int8_t)clamp(set.key + (hit >> B_OCTUP & 1u ? 1 : -1), -6, 6);
         t[0] = 0; if (set.key > 0) cat(t, "+"); num(set.key, t + (set.key > 0));
@@ -318,14 +364,15 @@ static void input(void)
             }
         if (m >> 4 & 1u) carol(midi_pc % NWIN);
     }
-    if (eng_ends != ui.ends) { ui.ends = eng_ends; if (set.all && eng_ctl.play && !(ui.ends & 1u)) carol(set.carol + 1); }   /* each carol twice */
+    if (eng_ends != ui.ends) { ui.ends = eng_ends; if ((set.all & 1u) && eng_ctl.play && !(ui.ends & 1u)) carol(set.carol + 1); }   /* each carol twice */
     glide_step();
     for (i = 0; i < 16u; i++) if (keys >> WHITE[i] & 1u) { fx |= 1u << (i & 7u); if (!(ui.keys >> WHITE[i] & 1u)) app_say(FXN[i & 7u], ""); }
     for (i = 0; i < 11u; i++) if (keys >> BLACK[i] & 1u) ring |= 1u << i;
     eng_ctl.fx = (uint8_t)fx;
     eng_ctl.ring = (uint16_t)ring;
     push();
-    if (memcmp(&was, &set, sizeof set)) ui.dirty = 1;
+    if (memcmp(&was, &set, sizeof set)) { ui.dirty = 1; ui.touched = plat_ms(); }
+    if (btn || !eng_ctl.play) ui.touched = plat_ms();
     if (hit >> B_SAVE & 1u) {
         set.magic = SET_MAGIC;
         if (plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0) { ui.dirty = 0; app_say("SAVED", ""); }
@@ -333,7 +380,7 @@ static void input(void)
     }
     ui.keys = keys;
     ui.btn = btn;
-    lit = (ui.dirty ? 1u << B_SAVE : 0u) | (eng_ctl.play ? 1u << B_PLAY : 0u) | (set.arp ? 1u << B_ARP : 0u) | (set.all ? 1u << B_SEQ : 0u)
+    lit = (ui.dirty ? 1u << B_SAVE : 0u) | (eng_ctl.play ? 1u << B_PLAY : 0u) | (set.arp ? 1u << B_ARP : 0u) | (set.all & 1u ? 1u << B_SEQ : 0u) | (set.all & 2u ? 0u : 1u << B_FX)
         | (ui.gliding ? 1u << B_HOME : 0u);
     for (i = 0; i < NPART; i++) lit |= set.parts >> i & 1u ? 1u << PART_BTN[i] : 0u;
     if (eng_note >= 0) show = 1u << (KB[eng_note % 12] + (eng_note >= 65 + 12 && KB[eng_note % 12] < 15 ? 12 : 0));   /* the tune, on the keys */
@@ -363,7 +410,10 @@ void app_frame(void)                             /* a strip of the window at a t
         draw_head();
     }
     win_strip(strip, WIN_Y);
-    if (++strip == ART_H / STRIP) { strip = 0; draw_foot(); }
+    if (++strip == ART_H / STRIP) {
+        strip = 0;
+        if ((set.all & 2u) || plat_ms() - ui.touched < 3000u || !draw_words()) draw_foot();
+    }
 }
 
 #ifdef PLAT_HOST
@@ -374,6 +424,7 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "time")) *got = set.time;
     else if (!strcmp(what, "parts")) *got = set.parts;
     else if (!strcmp(what, "note")) *got = eng_note;
+    else if (!strcmp(what, "word")) *got = eng_word;
     else if (!strcmp(what, "dirty")) *got = ui.dirty;
     else if (!strcmp(what, "fx")) *got = eng_ctl.fx;
     else if (!strncmp(what, "wonder", 6)) *got = set.wonder[atoi(what + 6) & 3];

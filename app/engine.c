@@ -14,6 +14,7 @@
 volatile eng_ctl_t eng_ctl;
 volatile uint8_t eng_meter[NPART], eng_hit, eng_ends, eng_pos;
 volatile int8_t eng_note = -1;
+volatile int16_t eng_word = -1;
 
 static uint32_t rs = 0x2545F491u;
 static uint32_t rnd(void) { uint32_t x = rs; x ^= x << 13; x ^= x >> 17; x ^= x << 5; rs = x; return x >> 3; }
@@ -214,7 +215,7 @@ static void later(float s, int part, int inst, int note, float vel)
             return;
         }
 }
-static void rewind_score(void) { int p; for (p = 0; p < NPART; p++) cur[p] = 0; pos = -12.0f; ended = 0; }
+static void rewind_score(void) { int p; for (p = 0; p < NPART; p++) cur[p] = 0; pos = -12.0f; ended = 0; eng_word = -1; }
 static void let_go(void) { int i; for (i = 0; i < NV; i++) if (!V[i].live) V[i].rel = 1; }
 static void step_score(void)
 {
@@ -246,6 +247,7 @@ static void step_score(void)
             if (p == P_MEL) {
                 eng_note = (int8_t)(note + eng_ctl.key);
                 eng_hit++;
+                eng_word = (int16_t)(cur[p] - 1);
                 /* the canon: the tune answered by notes of the harmony, more and higher as WONDER opens */
                 for (i = 0; i < 3; i++)
                     if (rndu() < sm(0.22f + 0.2f * (float)i, 0.8f + 0.1f * (float)i, w))
@@ -439,6 +441,18 @@ void eng_init(void)
 void eng_panic(void) { int i; for (i = 0; i < NV; i++) V[i].on = 0; for (i = 0; i < 12; i++) Q[i].left = 0.0f; }
 const char *eng_carol_name(int i) { return CAROL[i].name; }
 int eng_carol_count(void) { return NCAROL; }
+const char *eng_line(int c, int note, int next, int *sung)
+{
+    const carol_t *k = &CAROL[c];
+    int l;
+    *sung = 0;
+    if (!k->line) return 0;
+    if (note >= (int)k->n[P_MEL]) note = (int)k->n[P_MEL] - 1;
+    l = note < 0 ? 0 : k->in[note];
+    if (next) return k->line[l + 1];
+    if (note >= 0) *sung = k->to[note];
+    return k->line[l];
+}
 
 void eng_render(float *lr, uint32_t n)
 {

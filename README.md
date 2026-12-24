@@ -28,12 +28,15 @@ In the Bleak Midwinter.
 | REC | A surprise |
 | SEQ | All the carols, one after another |
 | ARP, OCT-/+ | Harmony broken into single notes; the key, down or up |
+| FX | The words, on or off |
 | SAVE | Keeps it all |
 
 MIDI in (USB, TRS): notes play along with the tune's instrument, CC 1 and CC 20-23 are the knobs, program change picks the carol.
 
+The words take the knobs' place on the screen after three seconds without a touch, each sung in gold as its note sounds.
+
 ## Your own carols
-Edit the files in `midi/` in any sequencer (channel 1 melody, 2 harmony, 3 bass, 4 bells), then `python3 tools/mid2c.py` and
+Edit the files in `midi/` in any sequencer (channel 1 melody, 2 harmony, 3 bass, 4 bells; lyric events on the tune's notes are the words, "/" starting each line), then `python3 tools/mid2c.py` and
 build again. `tools/make_midi.py` writes the originals and overwrites your edits.
 
 ## Building

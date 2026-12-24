@@ -70,3 +70,13 @@ wait 600
 expect wonder0 127
 expect carol 6
 expect play 0
+# the words follow the tune
+turn SELECT 2
+turn PRESET -10
+wait 3000
+tap PLAY
+wait 200
+expect word -1
+wait 2500
+expect word >0
+expect dirty 1
