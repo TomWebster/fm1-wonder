@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MPL-2.0
+# The site, by hand after a release: front page, web installer, the firmware in the browser.
+name: Site
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq libfribidi0
+          python3 -m pip install --quiet --break-system-packages pillow
+          git clone -q https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git -C "$RUNNER_TEMP/emsdk" checkout -q a2b92777574c2feda07994cd4f1079a3dfc151f8
+          "$RUNNER_TEMP/emsdk/emsdk" install 6.0.10
+          "$RUNNER_TEMP/emsdk/emsdk" activate 6.0.10
+          set +u; source "$RUNNER_TEMP/emsdk/emsdk_env.sh"; set -u
+          tag=$(gh release view --json tagName --jq .tagName); v=${tag#v}
+          gh release download "$tag" --pattern "wonder-$v.fwsc" --dir rel
+          python3 base/tools/build.py app --web --release "$v"
+          python3 base/tools/make_site.py app "rel/wonder-$v.fwsc" "$v" build/site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v4

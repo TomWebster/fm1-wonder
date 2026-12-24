@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 the Christmas Carols project */
+ * Copyright (C) 2026 the WONDER project */
 /* The stained-glass window. A picture (art.h) is unpacked to RAM; every frame a coarse grid of points says where in the
  * picture each 8 x 8 cell of the screen looks, so the glass can ripple, turn, fold into a kaleidoscope or fall away
  * down a tunnel, all for the price of a table lookup a pixel. At wonder 0 it is the picture itself, lit by the tune.

@@ -1,17 +1,21 @@
-# Christmas Carols' build settings (base/tools/build.py)
-name = "christmas-carols"
+# WONDER's build settings (base/tools/build.py)
+name = "wonder"
 id_prefix = "FM-1_1225"        # the package's identity: nobody else's on the hub's list of 2026-12-12
-usb_manufacturer = "Christmas Carols"
-usb_product = "Christmas Carols FM-1"
+usb_manufacturer = "WONDER"
+usb_product = "WONDER FM-1"
 ble = false                    # the memory goes to the sound and the pictures
 usb_audio_in = true            # the output recordable over USB
 usb_audio_out = false
 o2 = ["engine.c"]
 words = "words.tsv"
 tagline = "seven carols, from the church hall to the heavens"
-repo = "https://github.com/TomWebster/fm1-christmas-carols"
+repo = "https://github.com/TomWebster/fm1-wonder"
 licence = "MPL-2.0"
 credits = "Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita. Learnt from MONODRONE by Michael (monoeater)."
 author = "TomWebster"
 description = "Seven Christmas carols, each with its own stained-glass picture. Turn WONDER and a plain carol opens into a slow, shimmering soundscape while its window melts and turns; press HOME and it glides back."
 tags = ["ambient", "synth", "experimental"]
+usb_serial = true              # its own device to a computer
+install = "https://tomwebster.github.io/fm1-wonder/install/"
+site = "https://tomwebster.github.io/fm1-wonder/"
+screenshot = "docs/screen-1.png"

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 the Christmas Carols project */
+ * Copyright (C) 2026 the WONDER project */
 /* The engine (engine.h). Single-precision float only, no 64-bit multiplies (base/bsp/docs/CPU.md). The reverb, the echo and
  * the grains come from EURODRONE's engine, by the same author; its layout was learnt from MONODRONE (monoeater, MPL-2.0). */
 #include "plat.h"

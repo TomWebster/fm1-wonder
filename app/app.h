@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 the Christmas Carols project */
+ * Copyright (C) 2026 the WONDER project */
 /* The app's half of the contract with the platform (after fm1-base's template/app.h, Copyright (C) 2026 Charles Vestal). */
 #pragma once
 #include <stdint.h>
 #include "plat.h"
-#define APP_NAME "CHRISTMAS CAROLS"
+#define APP_NAME "WONDER"
 #define APP_SPLASH_RGB RGB(255, 196, 74)
 #define APP_BLOCK 256u
 #define APP_CANVAS_PX (240u * 54u)

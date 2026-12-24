@@ -1,4 +1,4 @@
-# Christmas Carols for the M-VAVE FM-1
+# WONDER: Christmas carols for the M-VAVE FM-1
 
 Seven carols, each with its own stained-glass window. They start as you remember them. Turn **WONDER** and the carol
 opens into a slow, shimmering soundscape while its window ripples, turns and folds into a kaleidoscope. Press **HOME** and

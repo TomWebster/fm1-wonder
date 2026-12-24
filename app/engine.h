@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 the Christmas Carols project */
-/* Christmas Carols' sound: a score player (carols.h, from midi/), eight synthesised instruments, and the chain that WONDER
+ * Copyright (C) 2026 the WONDER project */
+/* WONDER's sound: a score player (carols.h, from midi/), eight synthesised instruments, and the chain that WONDER
  * opens: a second voice under each note, a canon, echo, grains, a phaser, and a reverb with an octave shimmer.
  * At WONDER 0 and TIME 0 the carol is exactly the MIDI file. */
 #pragma once

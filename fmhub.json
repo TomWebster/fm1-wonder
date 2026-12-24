@@ -1,4 +1,6 @@
 {
+  "displayname": "WONDER",
+  "play": "https://tomwebster.github.io/fm1-wonder/emu/",
   "what": "Seven Christmas carols, each with its own stained-glass window. Turn one knob and a plain carol opens into a slow, shimmering soundscape while its window folds into a kaleidoscope. Press HOME and it glides back. Edit the MIDI files to add your own.",
   "author": "TomWebster",
   "kinds": ["synth"],

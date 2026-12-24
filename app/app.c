@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 the Christmas Carols project */
-/* Christmas Carols: the panel, the screen, the saved settings. The sound is engine.c, the picture window.h. Part of the unity
+ * Copyright (C) 2026 the WONDER project */
+/* WONDER: the panel, the screen, the saved settings. The sound is engine.c, the picture window.h. Part of the unity
  * build (gfx.c and announce.c are in scope); its shape is fm1-base's template/app.c (Copyright (C) 2026 Charles Vestal).
  *
  *   SELECT    the carol                      PRESETS   a ready-made look, glided to
