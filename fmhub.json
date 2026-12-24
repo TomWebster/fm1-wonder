@@ -6,6 +6,6 @@
   "kinds": ["synth"],
   "image": "docs/screen-1.png",
   "color": "#FFC85C",
-  "sounds": "none"
+  "sounds": "none",
   "verify": "hub-606c2fa3"
 }
