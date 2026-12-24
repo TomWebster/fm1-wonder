@@ -9,7 +9,7 @@ it glides back.
 Silent Night, Hark! The Herald Angels Sing, Good King Wenceslas, God Rest Ye Merry, We Three Kings, O Come O Come Emmanuel,
 In the Bleak Midwinter.
 
-**Status: a test version. It has not been tried on a real FM-1 yet.**
+[Try it in the browser](https://tomwebster.github.io/fm1-wonder/emu/) or [install it](https://tomwebster.github.io/fm1-wonder/install/) from Chrome or Edge. Installing replaces the firmware on your FM-1: back up anything you want to keep first.
 
 | Control | Does |
 |---|---|
