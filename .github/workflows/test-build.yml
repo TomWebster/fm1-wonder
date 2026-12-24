@@ -18,7 +18,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq libfribidi0
           python3 -m pip install --quiet --break-system-packages pillow
-          base/tools/setup_toolchain.sh
+          base/tools/setup_toolchain.sh --only jieli,ac79-sdk
       - name: Build
         run: python3 base/tools/build.py app
       - uses: actions/upload-artifact@v4
