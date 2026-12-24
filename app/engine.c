@@ -303,14 +303,14 @@ static int16_t ech_buf[2][ECH_N] PLAT_POOL;
 static float verb_buf[VSUM] PLAT_POOL;
 static float pre_buf[PRE_N] PLAT_POOL;
 static float shm_buf[SHM_N] PLAT_POOL;
-static float dif_buf[2][142 + 107 + 379 + 277] PLAT_POOL;
+static float dif_buf[2][142 + 107 + 379 + 277];
 static uint32_t rec_w, ech_w, pre_w, shm_w, vi[VLINES], di[2][4], odd;
 static float ech_d[2] = {9000.0f, 12000.0f}, ech_lp[2], ech_hp[2], vlp[VLINES], vg[VLINES], vlfo[2], shm_ph, shm_lp, shm_hp, vlast[2];
 typedef struct { float pos, inc, age, dage, gl, gr; int on; } grain_t;
 static grain_t G[NGRAIN];
 static float grain_t_, ap[2][4], ph_lfo, dcx[2], dcy[2], lim = 1.0f, sl_pos, sl_len = 1000.0f, sl_inc, sl_g, water[2][2], water_c = 1.0f, dry_g = 1.0f;
 static uint32_t sl_at;
-static float mixL[MAXN], mixR[MAXN], snd[MAXN], ech[MAXN], vL[MAXN], vR[MAXN];
+static float mixL[MAXN], mixR[MAXN], snd[MAXN], ech[MAXN];
 
 static inline float allpass(float *buf, uint32_t *ix, uint32_t len, float x)
 {
